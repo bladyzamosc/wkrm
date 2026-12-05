@@ -1,0 +1,8 @@
+# Statyczna strona: bez budowania, publikowany jest katalog główny repozytorium.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
