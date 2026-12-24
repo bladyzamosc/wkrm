@@ -103,20 +103,20 @@
     nc.putImageData(id, 0, 0);
     g.globalAlpha = .5; g.drawImage(n, 0, 0, W, H); g.globalAlpha = 1;
     // rysy po łyżwach i wietrze
-    for (let i = 0; i < 140; i++) {
+    for (let i = 0; i < 55; i++) {
       const x = rnd() * W, y = rnd() * H, a = -.45 + (rnd() - .5) * .5, l = 40 + rnd() * 260;
       g.strokeStyle = rnd() > .5 ? `rgba(255,255,255,${.15 + rnd() * .35})` : `rgba(70,130,170,${.06 + rnd() * .12})`;
       g.lineWidth = rnd() * 1.1 + .2;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
     }
     // uwięzione pęcherzyki powietrza
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 35; i++) {
       const r = rnd() * 3.5 + .6;
       g.strokeStyle = `rgba(255,255,255,${.25 + rnd() * .4})`; g.lineWidth = .7;
       g.beginPath(); g.arc(rnd() * W, rnd() * H, r, 0, 7); g.stroke();
     }
     // włoskowate rysy w lodzie, rozchodzące się od przerębla
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 18; i++) {
       let a = rnd() * Math.PI * 2, r = holeR * (1.1 + rnd() * 3.5);
       let x = C.x + Math.cos(a) * r, y = C.y + Math.sin(a) * r;
       g.strokeStyle = `rgba(255,255,255,${.35 + rnd() * .4})`; g.lineWidth = .6 + rnd() * .6;
@@ -170,10 +170,10 @@
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (len < 18) return [];
     const nx = -(q[1] - p[1]) / len, ny = (q[0] - p[0]) / len;
-    const n = len > 120 ? 4 : len > 50 ? 2 : 1, out = [];
+    const n = len > 160 ? 3 : len > 80 ? 2 : 1, out = [];
     for (let i = 1; i <= n; i++) {
       const t = i / (n + 1), h = hash(ka + '|' + kb + '|' + i) - .5;
-      const off = h * Math.min(len * .16, 22);
+      const off = h * Math.min(len * .08, 12);
       out.push([p[0] + (q[0] - p[0]) * t + nx * off, p[1] + (q[1] - p[1]) * t + ny * off]);
     }
     return flip ? out.reverse() : out;
@@ -187,29 +187,29 @@
     rs = 7;
     const seeds = [];
     const far = Math.hypot(W, H);
-    // krótkie odłamki tuż przy przerębli
-    const ringN = 7 + Math.floor(rnd() * 4);
+    // duże kry tuż przy przerębli (bez drobnych odłamków)
+    const ringN = 5 + Math.floor(rnd() * 2);
     for (let i = 0; i < ringN; i++) {
-      const a = i / ringN * Math.PI * 2 + rnd() * .6, r = holeR * (1.25 + rnd() * .5);
+      const a = i / ringN * Math.PI * 2 + rnd() * .45, r = holeR * (1.5 + rnd() * .45);
       seeds.push([C.x + Math.cos(a) * r, C.y + Math.sin(a) * r]);
     }
-    // promieniste szczeliny: kry wydłużone wzdłuż promieni, coraz większe
-    const spokes = 8 + Math.floor(rnd() * 4);
+    // kilka promienistych szczelin i duże kry, jak na prawdziwym stawie
+    const spokes = 5 + Math.floor(rnd() * 2);
     for (let s = 0; s < spokes; s++) {
-      const base = s / spokes * Math.PI * 2 + (rnd() - .5) * .55;
-      let r = holeR * (1.9 + rnd() * .5);
-      while (r < far * .75) {
-        const a = base + (rnd() - .5) * .22 + Math.sin(r * .01) * .06;
+      const base = s / spokes * Math.PI * 2 + (rnd() - .5) * .45;
+      let r = holeR * (2.3 + rnd() * .5);
+      while (r < far * .8) {
+        const a = base + (rnd() - .5) * .16 + Math.sin(r * .01) * .04;
         seeds.push([C.x + Math.cos(a) * r, C.y + Math.sin(a) * r]);
-        r *= 1.28 + rnd() * .55;
+        r *= 1.8 + rnd() * .7;
       }
     }
-    // rozrzut: drobne i duże kawałki tu i ówdzie
-    const extra = W < 700 ? 8 : 16;
+    // tylko kilka dodatkowych, dużych kier
+    const extra = W < 700 ? 2 : 4;
     for (let k = 0, guard = 0; k < extra && guard < 3000; guard++) {
       const x = rnd() * W, y = rnd() * H;
       const d = Math.hypot(x - C.x, y - C.y);
-      if (d < holeR * 2 || seeds.some(s => Math.hypot(s[0] - x, s[1] - y) < 40 + d * .1)) continue;
+      if (d < holeR * 2.4 || seeds.some(s => Math.hypot(s[0] - x, s[1] - y) < 110 + d * .16)) continue;
       seeds.push([x, y]); k++;
     }
     const rect = [[-2, -2], [W + 2, -2], [W + 2, H + 2], [-2, H + 2]];
@@ -224,14 +224,14 @@
       // środek ciężkości
       let cx = 0, cy = 0; poly.forEach(p => { cx += p[0]; cy += p[1]; }); cx /= poly.length; cy /= poly.length;
       const d = Math.hypot(cx - C.x, cy - C.y);
-      return { poly, cx, cy, d, rot: (rnd() - .5) * 50, jitter: rnd() * .22, dir: Math.atan2(cy - C.y, cx - C.x) };
+      return { poly, cx, cy, d, rot: (rnd() - .5) * 18, jitter: rnd() * .22, dir: Math.atan2(cy - C.y, cx - C.x) };
     }).filter(c => c.poly.length > 2);
     // drugie pęknięcie: kra łamie się mniej więcej w poprzek promienia, połówki toną osobno
     const centroid = poly => { let x = 0, y = 0; poly.forEach(p => { x += p[0]; y += p[1]; }); return [x / poly.length, y / poly.length]; };
     const area = poly => Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
     cells.forEach(c => {
       c.halves = null;
-      if (area(c.poly) < 2600) return;
+      if (area(c.poly) < 15000) return;
       const ang = c.dir + Math.PI / 2 + (rnd() - .5) * 1.1;
       const nx = Math.cos(ang + Math.PI / 2), ny = Math.sin(ang + Math.PI / 2);
       const px = c.cx + (rnd() - .5) * 14, py = c.cy + (rnd() - .5) * 14;
@@ -240,7 +240,7 @@
       c.split = [[px - Math.cos(ang) * 400, py - Math.sin(ang) * 400], [px + Math.cos(ang) * 400, py + Math.sin(ang) * 400]];
       c.halves = [A, B].map((poly, k) => {
         const [hx, hy] = centroid(poly);
-        return { poly, cx: hx, cy: hy, dir: Math.atan2(hy - c.cy, hx - c.cx), rot: (rnd() - .5) * 70, lag: k ? .08 + rnd() * .12 : 0 };
+        return { poly, cx: hx, cy: hy, dir: Math.atan2(hy - c.cy, hx - c.cx), rot: (rnd() - .5) * 24, lag: k ? .08 + rnd() * .12 : 0 };
       });
     });
     maxD = Math.max(...cells.map(c => c.d)) || 1;
@@ -258,7 +258,7 @@
       const e = da < db ? { a, b, da: da * k, db: db * k, radial } : { a: b, b: a, da: db * k, db: da * k, radial };
       // drobne odgałęzienia: krótkie, łamane rysy odchodzące od pęknięcia
       e.br = [];
-      if (hash(key(a) + 'br') > .74 && el > 40) {
+      if (hash(key(a) + 'br') > .9 && el > 70) {
         const t = .25 + hash(key(b) + 'bt') * .5, side = hash(key(a) + key(b) + 's') > .5 ? 1 : -1;
         let bx = e.a[0] + (e.b[0] - e.a[0]) * t, by = e.a[1] + (e.b[1] - e.a[1]) * t;
         let ang = Math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0]) + side * (.5 + hash(key(a) + 'ang') * .6);
@@ -271,7 +271,7 @@
   }
 
   // krople rozbryzgu: stałe parametry, żeby przewijanie w obie strony dawało ten sam obraz
-  const drops = Array.from({ length: 90 }, () => ({ a: rnd() * Math.PI * 2, speed: .4 + rnd() * .9, r: 1.5 + rnd() * 4, delay: rnd() * .25, white: rnd() > .35 }));
+  const drops = Array.from({ length: 26 }, () => ({ a: rnd() * Math.PI * 2, speed: .4 + rnd() * .9, r: 1.5 + rnd() * 4, delay: rnd() * .25, white: rnd() > .35 }));
   function layoutIce() {
     const r = stage.getBoundingClientRect();
     W = r.width; H = r.height; DPR = Math.min(devicePixelRatio || 1, W < 700 ? 1.5 : 1.75);
@@ -370,7 +370,6 @@
         ctx.beginPath(); ctx.ellipse(x, y, r, r * (1 + z * .4), d.a, 0, 7); ctx.fill();
       }
     }
-    // okruchy: drobne odpryski przy krawędziach odrywających się kier
     for (const c of cells) {
       const life = clamp((breakP - (c.d / maxD) * .55 - c.jitter) / .45);
       if (life <= .05 || life >= .6) continue;
@@ -390,9 +389,9 @@
       if (life < .22 || !c.halves) {
         // kra siada i przechyla się, w środku rysuje się drugie pęknięcie
         const e = c.halves ? 0 : easeIn(clamp((life - .22) / .78));
-        const s = 1 - settle * .05 - e * .45, push = (8 * settle + 60 * e);
+        const s = 1 - settle * .03 - e * .22, push = (6 * settle + 30 * e);
         drawPiece(ctx, c.poly, c.cx, c.cy, Math.cos(c.dir) * push, Math.sin(c.dir) * push + e * e * 40,
-          c.rot * e * Math.PI / 180, s, 1 - settle * .06 - e * .2, settle * .18 + e * .6, 1 - easeIn(e), .9 * (1 - e));
+          c.rot * e * Math.PI / 180, s, 1 - settle * .04 - e * .12, settle * .12 + e * .42, 1 - easeIn(e) * .85, .9 * (1 - e));
         if (c.halves && settle > .25) {
           const k = clamp((settle - .25) / .75), [sa, sb] = c.split;
           ctx.save(); polyPath(ctx, c.poly); ctx.clip();
@@ -406,9 +405,9 @@
       for (const h of c.halves) {
         const e = easeIn(clamp((life - .22 - h.lag) / (.78 - h.lag))) * .45 + easeOut(clamp((life - .22 - h.lag) / (.78 - h.lag))) * .55;
         if (e >= .999) continue;
-        const push = 8 + e * 70;
-        const ox = Math.cos(c.dir) * push + Math.cos(h.dir) * e * 26, oy = Math.sin(c.dir) * push + Math.sin(h.dir) * e * 26 + e * e * 46;
-        drawPiece(ctx, h.poly, h.cx, h.cy, ox, oy, h.rot * e * Math.PI / 180, .96 - e * .32, .92 - e * .5, .18 + e * .62, 1 - easeIn(e), .9 * (1 - e));
+        const push = 6 + e * 34;
+        const ox = Math.cos(c.dir) * push + Math.cos(h.dir) * e * 14, oy = Math.sin(c.dir) * push + Math.sin(h.dir) * e * 14 + e * e * 26;
+        drawPiece(ctx, h.poly, h.cx, h.cy, ox, oy, h.rot * e * Math.PI / 180, .97 - e * .18, .95 - e * .28, .12 + e * .45, 1 - easeIn(e) * .85, .9 * (1 - e));
       }
     }
   }
@@ -432,25 +431,21 @@
     svg: $('.dive__svg'), dry: $('#dv-dry-rect'), wet: $('#dv-wet-path'), water: $('.dive__water'), surface: $('.dive__surface'),
     rings: $('.dive__rings'), bubbles: $('.dive__bubbles'), num: $('.dive__num'), steps: $$('.dive__steps li'),
   };
-  const CX = 130, FEET = 540, HEAD = 22;               // współrzędne w viewBox 260 x 560
-  // prawa połowa sylwetki (stojący człowiek, ręce wzdłuż ciała), lewa to lustro
-  const half = [[138,80],[140,104],[160,111],[178,118],[188,132],[191,152],[193,195],[196,238],[198,270],[195,290],[188,300],[181,295],[180,280],[178,245],[175,205],[172,172],[169,180],[171,222],[168,262],[167,296],[163,326],[160,370],[158,416],[157,452],[158,488],[159,516],[162,532],[172,538],[173,546],[137,546],[136,528],[136,498],[135,456],[134,410],[133,366],[130,340]];
-  function bodyPath() {
-    const pts = [...half, ...half.slice(0, -1).reverse().map(([x, y]) => [2 * CX - x, y])];
-    // gładka krzywa przez punkty (Catmull-Rom → Bézier)
-    let d = `M${pts[0][0]} ${pts[0][1]}`;
-    for (let i = 0; i < pts.length; i++) {
-      const p0 = pts[(i - 1 + pts.length) % pts.length], p1 = pts[i], p2 = pts[(i + 1) % pts.length], p3 = pts[(i + 2) % pts.length];
-      d += `C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
+  const CX = 130, FEET = 545, HEAD = 12;               // współrzędne w viewBox 260 x 560
+  // zanurza się dokładnie ten sam mors co w logo — klon wektora, bez rysowania od nowa
+  $$('.dive-logo-slot').forEach(slot => {
+    const logo = logoTpl.content.firstElementChild.cloneNode(true);
+    logo.setAttribute('x', -105); logo.setAttribute('y', 12);
+    logo.setAttribute('width', 470); logo.setAttribute('height', 531);
+    slot.appendChild(logo);
+    if (slot.classList.contains('dive-logo-slot--wet')) {
+      const tint = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      tint.setAttribute('x', -320); tint.setAttribute('y', 0);
+      tint.setAttribute('width', 900); tint.setAttribute('height', 560);
+      tint.setAttribute('fill', 'rgba(3,158,223,.30)');
+      slot.appendChild(tint);
     }
-    return d + 'Z';
-  }
-  const bp = bodyPath();
-  $$('.dive__body').forEach(p => p.setAttribute('d', bp));
-  // głowa rysowana na wierzchu: zakrywa górę szyi, broda łączy się z szyją
-  const headD = `M${CX - 24} 58 a24 30 0 1 0 48 0 a24 30 0 1 0 -48 0 Z`;
-  $$('.dive__head').forEach(p => p.setAttribute('d', headD));
-  // znaczniki wysokości
+  });
   const NS = 'http://www.w3.org/2000/svg';
   const yAt = pctv => FEET - (FEET - HEAD) * pctv / 100;
   dv.rings.innerHTML = [0, 1, 2].map(() => `<ellipse cx="${CX}" cy="${HEAD}" rx="60" ry="9"/>`).join('');
@@ -478,7 +473,7 @@
       bubbleT = t;
       const c = document.createElementNS(NS, 'circle');
       const r = 2 + Math.random() * 4;
-      c.setAttribute('cx', CX + (Math.random() - .5) * 30); c.setAttribute('cy', HEAD + 40); c.setAttribute('r', r);
+      c.setAttribute('cx', CX + (Math.random() - .5) * 44); c.setAttribute('cy', HEAD + 66); c.setAttribute('r', r);
       dv.bubbles.appendChild(c);
       c.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 30}px, -60px)`, opacity: 0 }], { duration: 1400 + Math.random() * 800, easing: 'ease-out' }).onfinish = () => c.remove();
     }
@@ -795,7 +790,7 @@
   if (!reduce) {
     addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return;
-      $$('.hole .logo-eyes, .pond .logo-eyes').forEach(eyes => {
+      $$('.hole .logo-eyes, .pond .logo-eyes, .under .logo-eyes, .tryon .logo-eyes').forEach(eyes => {
         const r = eyes.closest('svg').getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight) return;
         const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .45);
@@ -803,6 +798,48 @@
         eyes.style.translate = `${(dx / d) * k * 9}px ${(dy / d) * k * 6}px`;   // jednostki rysunku logo
       });
     }, { passive: true });
+  }
+
+
+  /* ---------- Gryź lód: plusk po dotknięciu wody ---------- */
+  const splashes = $('.splashes');
+  if (splashes && !reduce) {
+    stage.addEventListener('pointerdown', e => {
+      if (shown.hero < .42) return;
+      const r = stage.getBoundingClientRect();
+      const el = document.createElement('span');
+      el.className = 'splash';
+      el.style.left = `${e.clientX - r.left}px`;
+      el.style.top = `${e.clientY - r.top}px`;
+      el.innerHTML = '<i></i><i></i><i></i>';
+      splashes.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+      const w = $('.under__walrus');
+      if (w) { w.classList.remove('is-splash'); void w.offsetWidth; w.classList.add('is-splash'); }
+    });
+  }
+
+  /* ---------- Jeńcy: przymierzalnia ocieplaczy ---------- */
+  const tryon = $('#tryon');
+  if (tryon) {
+    const item = $('#tryon-item'), stamp = $('#tryon-stamp'), fin = $('#tryon-final');
+    const count = $('#tryon-count'), after = $('#tryon-after'), stageEl = $('.tryon__stage');
+    const temp = $('#tryon-temp'), thermoFill = $('#tryon-thermo-fill');
+    let rejected = 0;
+    $$('.tryon__btn', tryon).forEach(btn => btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add('is-rejected');
+      rejected++;
+      item.textContent = btn.dataset.item;
+      stageEl.classList.remove('is-sneeze'); void stageEl.offsetWidth; stageEl.classList.add('is-sneeze');
+      stamp.classList.remove('is-on'); void stamp.offsetWidth; stamp.classList.add('is-on');
+      count.textContent = `Odrzucone ocieplacze: ${rejected} z 4`;
+      const t = 2 - rejected * .5;
+      if (temp) temp.textContent = `Woda ${t.toFixed(1).replace('.', ',')}°C`;
+      if (thermoFill) thermoFill.style.height = `${18 + t * 16}%`;
+      if (rejected === 4) setTimeout(() => { fin.classList.add('is-on'); after.hidden = false; }, 650);
+    }));
   }
 
   /* ---------- pauza pętli poza widokiem ---------- */
